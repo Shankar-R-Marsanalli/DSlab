@@ -1,0 +1,38 @@
+# 8th program
+# !pip install -q statsmodels
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from statsmodels.datasets import co2
+from statsmodels.tsa.seasonal import seasonal_decompose
+from statsmodels.graphics.tsaplots import plot_acf
+
+s = co2.load_pandas().data["co2"].resample("MS").mean().interpolate()
+print(s.describe())
+
+d = seasonal_decompose(s, model="additive", period=12)
+d.plot()
+plt.show()
+
+
+
+plt.plot(s, label="original")
+plt.plot(s.rolling(3).mean(), label="3 month MA")
+plt.plot(s.rolling(12).mean(), label="12 month MA")
+plt.legend()
+plt.title("MA")
+plt.show()
+
+plot_acf(s, lags=36)
+plt.title("autocorrelation")
+plt.show()
+
+monthly = d.seasonal.groupby(d.seasonal.index.month).mean()
+monthly.index = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
+
+print("monthly: \n", monthly)
+print("peak: ", monthly.idxmax())
+print("lowest: ", monthly.idxmin())
+
+monthly.plot(marker="o", title="monthly sesasonal pattern")
+plt.show()
