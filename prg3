@@ -1,0 +1,43 @@
+# 3rd program
+!pip install -q category_encoders
+
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from category_encoders import TargetEncoder
+
+X, y = load_iris(as_frame=True, return_X_y=True)
+
+y = y.rename("Flower")
+
+# Create a categorical feature
+X_cat = X.copy()
+
+X_cat["Sepal_length_category"] = pd.cut(
+    X_cat["sepal length (cm)"],
+    bins=3,
+    labels=["Small", "Medium", "Large"]
+)
+X_cat = X_cat.drop(columns=["sepal length (cm)"])
+
+target = TargetEncoder().fit_transform(X_cat, y)
+label = pd.DataFrame(LabelEncoder().fit_transform(y), columns=["Flower"])
+onehot = pd.get_dummies(y, dtype=int)
+
+print("onehot:\n", onehot.head())
+print("label:\n", label.head())
+print("target:\n", target.head())
+
+for n, v in {"onehot": onehot, "target": target, "label": label}.items():
+  print(n, v.memory_usage(deep=True).sum() / 1024)
+
+
+def model(data, name):
+  Xtr, Xte, ytr, yte = train_test_split(data, y, test_size=0.2, random_state=42)
+  m = LogisticRegression(max_iter=1000).fit(Xtr, ytr)
+  pred = m.predict(Xte)
+
+  print(name, accuracy_score(yte, pred))
