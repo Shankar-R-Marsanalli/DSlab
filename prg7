@@ -1,0 +1,41 @@
+# 7th program
+
+import pandas as pd, numpy as np, matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.ensemble import IsolationForest
+from scipy.stats import zscore
+
+df = load_iris(as_frame=True).data
+
+z = (abs(zscore(df)) > 3).any(axis=1)
+
+Q1 = df.quantile(0.25)
+Q3 = df.quantile(0.75)
+IQR = Q3 - Q1
+low = Q1 - IQR*1.5
+high = Q3 + IQR*1.5
+
+i = ((df < low) | (df > high)).any(axis=1)
+
+print("Z-score anomalies: ", z.sum())
+print("IQR anomalies: ", i.sum())
+
+for c in df.columns:
+  plt.boxplot(df[c])
+  plt.title(c)
+  plt.show()
+
+clean = df[~i]
+print("original: ", df.describe())
+print("cleaned: ", clean.describe())
+
+model = IsolationForest(contamination=.05)
+f = model.fit_predict(df) == -1
+
+print("Isolation forest anomalies: ", sum(f))
+
+plt.scatter(df.iloc[:, 0], df.iloc[:, 1], c=np.where(f, "red", "blue"))
+plt.xlabel(df.columns[0])
+plt.ylabel(df.columns[1])
+plt.title("anomalies")
+plt.show()
