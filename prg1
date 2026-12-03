@@ -1,0 +1,59 @@
+#  1st program
+
+
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.impute import SimpleImputer, KNNImputer
+from sklearn.datasets import load_diabetes
+
+# df = pd.read_csv("data.csv")
+df = load_diabetes(as_frame=True).frame
+cols = df.select_dtypes(include=np.number).columns
+
+print("Missing:\n", df.isnull().sum())
+
+
+mean = df.copy()
+median = df.copy()
+mode = df.copy()
+knn = df.copy()
+
+mean[cols] = SimpleImputer(strategy="mean").fit_transform(df[cols])
+median[cols] = SimpleImputer(strategy="median").fit_transform(df[cols])
+mode[cols] = SimpleImputer(strategy="most_frequent").fit_transform(df[cols])
+knn[cols] = KNNImputer(n_neighbors=5).fit_transform(df[cols])
+
+print("mean:\n", mean.head())
+print("median:\n", median.head())
+print("mode:\n", mode.head())
+print("knn:\n", knn.head())
+
+for c in cols:
+  plt.subplot(1, 2, 1)
+  plt.boxplot(knn[c])
+  plt.title("boxplot")
+  plt.subplot(1, 2, 2)
+  plt.scatter(range(len(knn)), knn[c])
+  plt.title("scatter")
+  plt.show()
+
+sns.pairplot(knn[cols])
+plt.show()
+
+clean = knn.copy()
+
+for c in cols:
+  Q1 = clean[c].quantile(0.25)
+  Q3 = clean[c].quantile(0.75)
+  IQR = Q3-Q1
+  low = Q1-1.5*IQR
+  high = Q3+1.5*IQR
+
+  print(c, "outliers: ", ((clean[c] < low) | (clean[c] > high)).sum())
+  clean[c] = clean[c].clip(low, high)
+
+print("clean: \n", clean.head())
+print("before:\n ", df[cols].describe())
+print("after: \n", clean[cols].describe())
