@@ -1,0 +1,41 @@
+# 5th program
+# !pip install -q statsmodels
+
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import *
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+from statsmodels.tools.tools import add_constant
+
+X, y = load_diabetes(as_frame = True, return_X_y=True)
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2)
+
+def vif(x):
+  x = add_constant(x)
+  return pd.Series([variance_inflation_factor(x.values, i) for i in range(1, x.shape[1])], index=x.columns[1:])
+
+v = vif(Xtr)
+print("before: \n", v)
+
+X1 = Xtr.copy()
+while True:
+  v = vif(X1)
+  if v.max() <= 5:
+    break
+  print("removing: ", v.idxmax())
+  X1 = X1.drop(columns=v.idxmax())
+
+print("after: \n", vif(X1))
+print("selected features: ", list(X1.columns))
+
+def model(data, name):
+  m = LinearRegression().fit(data, ytr)
+  pred = m.predict(Xte[data.columns])
+  print(name, "R2: ", r2_score(yte, pred), "mse: ", mean_squared_error(yte, pred))
+
+
+model(Xtr, "before")
+model(X1, "after")
