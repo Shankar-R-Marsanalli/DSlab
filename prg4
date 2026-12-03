@@ -1,0 +1,35 @@
+# 4th program
+
+import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.datasets import load_iris
+
+df = load_iris(as_frame=True).data
+
+
+print("mean: \n", df.mean(), "\n")
+print("median: \n", df.median(), "\n")
+print("mode: \n", df.mode().iloc[0], "\n")
+print("summary:\n", df.describe(), "\n")
+
+df.hist()
+plt.show()
+
+df.plot(kind="box")
+plt.show()
+
+print("skewness:\n", df.skew())
+print("kurtosis:\n", df.kurt())
+
+sns.pairplot(df)
+plt.show()
+
+sns.heatmap(df.corr(), annot=True)
+plt.show()
+
+plt.scatter(df.iloc[:, 0], df.iloc[:, 1])
+plt.xlabel(df.columns[0])
+plt.ylabel(df.columns[1])
+plt.show()
+
+print("pearson: \n", df.corr(method="pearson"), "\n")
+print("spearman: \n", df.corr(method="spearman"))
